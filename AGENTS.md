@@ -17,3 +17,7 @@ The user explicitly authorized on 2026-10-12 that requests in this chat to add o
 Use port 3010 for this project. Do not stop or reuse port 3000, which belongs to another project. Keep this project's Supabase tables and storage buckets under the `lineestate` names; do not change the other project's data or authentication settings.
 
 All completed cases now use managed lineestate data, including the original four cases. Never edit lib/real-cases.json or static UI to update a case; use its SUN number. Existing links map through lib/content/legacy-work-routes.json. For every photo, preserve aspect ratio, set longest edge exactly 1200px, save WebP only (browser photo.ts or Node photo-node.mjs). Do not store new raw originals. Historical raw-file deletion requires separate scope approval.
+
+## Tests and verification
+
+Follow C:/Users/hjdh5/.claude/테스트_원칙.md. This site's plan and feature map: docs/테스트_계획.md. Fixed-bug ledger: docs/고친_버그.md. Before reporting site work as done, use the project verify skill (.claude/skills/verify/SKILL.md). Quick test: npm test (also runs on pre-push).

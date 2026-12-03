@@ -8,6 +8,10 @@
 //      코드에서 DB 행 삭제(.delete())·저장소 파일 삭제(.remove()) 새로 쓰기 금지. 아래 ALLOWED_DELETES만 예외.
 //   3) 사이트 주소는 lib/site-url.ts 한 곳에만 (app·components·lib).
 //   4) 경매·lineestate 표를 건드리지 않는다: 코드가 쓰는 표는 lineestate_* / linerealestate_* 만.
+//   5) 서버 페이지가 브라우저 전용 파일("use client")의 값을 가져다 쓰지 않는다 (2026-12-03 고친 버그 B1, docs/고친_버그.md).
+//      서버 쪽에서는 그 값이 진짜 값이 아니라 빈 껍데기라서 페이지가 500/404로 깨진다. 타입 검사로는 안 잡힌다.
+//      app/ 아래 "use client" 없는 파일이 "use client" 파일에서 소문자로 시작하는 이름(값·함수)을 가져오면 실패.
+//      컴포넌트(대문자 이름)와 type 가져오기는 괜찮다. 값은 lib/ 같은 일반 파일로 옮긴다.
 // 꼭 써야 하는 줄이면 줄 끝에 `지킴이: 괜찮음 (이유)`를 적고 사용자에게 말한다.
 import {readdirSync,readFileSync,statSync,existsSync} from "node:fs";
 import {join,relative} from "node:path";
@@ -54,6 +58,26 @@ scan([...code,...scripts],[
 // storage.from('버킷')은 위 규칙에 걸리지 않게 따로 본다
 const BUCKET=/storage\s*\.from\(\s*["'](?!lineestate-)[a-z-]+["']/;
 for(const f of [...code,...scripts])readFileSync(f,"utf8").split("\n").forEach((l,i)=>{if(!l.includes(OK)&&BUCKET.test(l))hits.push(`${rel(f)}:${i+1}  선부동산 버킷이 아님 (lineestate-*만)`);});
+
+// 5) 서버 페이지 → "use client" 파일의 값 가져오기
+const resolveImport=(from,spec)=>{
+ const base=spec.startsWith("@/")?join(root,spec.slice(2)):spec.startsWith(".")?join(from,"..",spec):null;
+ if(!base)return null;
+ for(const ext of ["",".ts",".tsx",".js",".mjs","/index.ts","/index.tsx"])if(existsSync(base+ext)&&statSync(base+ext).isFile())return base+ext;
+ return null;
+};
+for(const f of list(join(root,"app"),/\.(ts|tsx)$/)){
+ const src=readFileSync(f,"utf8");
+ if(isClient(null,src))continue;
+ for(const m of src.matchAll(/import\s+(type\s+)?\{([^}]*)\}\s+from\s+["']([^"']+)["']/g)){
+  if(m[1])continue;
+  const target=resolveImport(f,m[3]);
+  if(!target||!isClient(null,readFileSync(target,"utf8")))continue;
+  const values=m[2].split(",").map(s=>s.trim()).filter(s=>s&&!s.startsWith("type ")).map(s=>s.split(/\s+as\s+/)[0]).filter(n=>/^[a-z]/.test(n));
+  const line=src.slice(0,m.index).split("\n").length;
+  if(values.length&&!src.split("\n")[line-1].includes(OK))hits.push(`${rel(f)}:${line}  서버 페이지가 "use client" 파일의 값(${values.join(", ")})을 가져옴 → lib/의 일반 파일로 옮기기`);
+ }
+}
 
 // .from(...)이 storage.from인 줄은 표 규칙에서 빼 준다
 const real=hits.filter(h=>!(h.endsWith("선부동산 표가 아님 (lineestate_*·linerealestate_*만)")&&/storage\s*\.from/.test(readFileSync(join(root,h.split(":")[0]),"utf8").split("\n")[Number(h.split(":")[1])-1])));
