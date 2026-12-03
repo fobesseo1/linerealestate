@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {useEffect,type ReactNode} from "react";
 import {usePathname,useRouter} from "next/navigation";
-import {ArrowRight,ChevronUp,Heart,Phone} from "lucide-react";
+import {ArrowRight,ChevronUp,Phone} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import legacyWorkRoutes from "@/lib/content/legacy-work-routes.json";
 import {site} from "@/lib/site";
@@ -54,7 +54,7 @@ function SiteFooter(){
     <dt>영업시간</dt><dd>{site.hoursText}</dd>
     <dt>이메일</dt><dd>{site.email}</dd>
    </dl>
-   <p className="text-right max-md:text-left"><a href="/admin/" className="inline-block py-2">관리자</a><br/>LINE REAL ESTATE<br/>점포 비용 비교는 가정에 따른 예시입니다.<br/>실제 중개 사례의 금액은 거래 당시 조건입니다.</p>
+   <p className="text-right max-md:text-left"><a href="/admin/" className="inline-block py-2">관리자</a><br/>LINE REAL ESTATE<br/>부동산 계산기 결과는 입력값에 따른 참고용 예시입니다.<br/>실제 중개 사례의 금액은 거래 당시 조건입니다.</p>
   </div>
  </footer>;
 }
@@ -69,11 +69,10 @@ function MobileInquiryBar(){
 
 /** Side tools live in the margin beside the 1440px column, so they only appear on very wide screens. */
 function FloatingTools(){
- const {favorites,openContact}=useSite();
+ const {openContact}=useSite();
  if(usePathname()==="/")return null;
  const tool="flex w-full flex-col items-center gap-2 border-b border-gray-200 px-1 py-4 text-tiny";
  return <aside className="fixed right-[max(16px,calc((100vw-1440px)/2-110px))] top-75 z-25 hidden w-18 overflow-hidden rounded-lg border border-gray-200 bg-white text-ink shadow-[0_5px_20px_#0001] 2xl:block">
-  <Link href="/listings?saved=1" className={tool}><Heart size={18}/><span>찜한 매물</span><b className="text-tiny text-brand">{favorites.length}</b></Link>
   <button onClick={()=>openContact()} className={tool}><Phone size={18}/><span>상담 요청</span></button>
   <button aria-label="맨 위로" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} className="flex w-full flex-col items-center gap-2 p-3 text-tiny"><ChevronUp size={18}/><span>TOP</span></button>
  </aside>;
@@ -91,7 +90,7 @@ function LegacyHashRedirect(){
     section==="home"?"/":
     section==="listings"||section==="case"?"/listings":
     section==="sales"?"/listings?type=sale":
-    ["works","compare","process"].includes(section)&&!id?`/${section}`:
+    section==="works"&&!id?"/works":
     section==="property"&&id?`/property/${id}`:
     section==="work"?(works[id]?`/works/${works[id]}`:"/works"):
     null;

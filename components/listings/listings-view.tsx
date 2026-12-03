@@ -1,31 +1,24 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {ChevronLeft,ChevronRight} from "lucide-react";
+import {ChevronLeft,ChevronRight,RotateCcw} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {NativeSelect} from "@/components/ui/native-select";
-import {useSite} from "@/components/site/site-context";
 import {usePublications} from "@/lib/content/use-publications";
 import type {Publication} from "@/lib/content/types";
-import {isGroundFloor,noPremium} from "@/lib/content/format";
+import {filterKeys,areaInStep,areaSteps,floorIds,floorSteps,inStep,rentSteps,salePriceSteps,type Step} from "@/lib/content/format";
 import {cn} from "@/lib/utils";
 import {CompactListingCard,ListingCard} from "./listing-card";
 
-export type ListingFilters={type?:"lease"|"sale";industry?:string;rent?:string;q?:string;saved?:boolean;floor?:"1";premium?:"0";page?:number};
+export type ListingFilters={type?:"lease"|"sale";rent?:string;price?:string;area?:string;floor?:string;q?:string;page?:number};
+
 
 const perPage=12;
 
-const industries=["전체","카페","음식점","뷰티·서비스","상가 매매"];
-const rents=[["all","월세 전체"],["150","150만원 이하"],["250","250만원 이하"],["400","400만원 이하"]];
 
 function toQuery(f:ListingFilters){
  const params=new URLSearchParams();
  if(f.type)params.set("type",f.type);
- if(f.industry)params.set("industry",f.industry);
- if(f.rent)params.set("rent",f.rent);
- if(f.q)params.set("q",f.q);
- if(f.saved)params.set("saved","1");
- if(f.floor)params.set("floor",f.floor);
- if(f.premium)params.set("premium",f.premium);
+ for(const key of filterKeys)if(f[key])params.set(key,f[key]);
  if(f.page&&f.page>1)params.set("page",String(f.page));
  const query=params.toString();
  return query?`?${query}`:"";
@@ -34,22 +27,20 @@ function toQuery(f:ListingFilters){
 /** Public listings. Filters live in the address so filtered lists can be shared. */
 export function ListingsView({initial,filters:start}:{initial:Publication[]|null;filters:ListingFilters}){
  const {items,failed}=usePublications(initial);
- const {favorites,toggleFavorite}=useSite();
  const [filters,setFiltersState]=useState(start);
  const top=useRef<HTMLDivElement>(null);
  // Any filter change starts again from the first page.
  const setFilters=(next:ListingFilters)=>setFiltersState({...next,page:undefined});
  useEffect(()=>{window.history.replaceState(null,"",`/listings${toQuery(filters)}`);},[filters]);
- const category=filters.type==="sale"?"상가 매매":filters.industry||"전체";
- const title=filters.saved?"찜한 매물":filters.type==="sale"?"산본 상가 매매":filters.type==="lease"?"산본 상가 임대차":"산본 상가 매물";
- const shown=items.filter(({number,content:c})=>c.kind!=="work"
-  &&(!filters.saved||favorites.includes(number))
+ const sale=filters.type==="sale";
+ const title=filters.type==="sale"?"산본 상가 매매":filters.type==="lease"?"산본 상가 임대차":"산본 상가 매물";
+ const shown=items.filter(({content:c})=>c.kind!=="work"
   &&(filters.type!=="lease"||c.kind==="lease")
   &&(filters.type!=="sale"||c.kind==="sale")
-  &&(!filters.industry||c.industry.includes(filters.industry))
-  &&(!filters.rent||(c.rent!==""&&Number(c.rent)<=Number(filters.rent)))
-  &&(!filters.floor||isGroundFloor(c))
-  &&(!filters.premium||noPremium(c))
+  &&(sale||inStep(c.rent,filters.rent,rentSteps))
+  &&(!sale||inStep(c.salePrice,filters.price,salePriceSteps))
+  &&areaInStep(c.area,filters.area)
+  &&(!filters.floor||floorIds(c.floor).includes(filters.floor))
   &&(!filters.q||`${c.title} ${c.industry} ${c.showMap?c.address:""}`.includes(filters.q)));
  const pages=Math.max(1,Math.ceil(shown.length/perPage)),page=Math.min(filters.page||1,pages);
  return <>
@@ -57,15 +48,11 @@ export function ListingsView({initial,filters:start}:{initial:Publication[]|null
    <h1 className="text-[clamp(27px,3vw,44px)] font-heavy tracking-[-1px]">{title}</h1>
    <div className="mb-5 flex flex-wrap items-center justify-between gap-5 border-b border-t border-b-gray-200 border-t-[#222] py-5 max-md:flex-col max-md:items-start max-md:gap-3">
     <div className="flex items-center gap-3 text-xs max-md:w-full max-md:flex-wrap">
-     <NativeSelect aria-label="매물 업종" value={category} wrapperClassName="min-w-38 max-md:min-w-35 max-md:flex-1" onChange={event=>{const value=event.target.value;setFilters({...filters,saved:false,type:value==="상가 매매"?"sale":"lease",industry:value==="상가 매매"||value==="전체"?undefined:value});}}>
-      {industries.map(label=><option key={label} value={label}>{label==="전체"?"전체 업종":label}</option>)}
-     </NativeSelect>
-     <NativeSelect aria-label="월세 상한" value={filters.rent||"all"} wrapperClassName="min-w-38 max-md:min-w-35 max-md:flex-1" onChange={event=>setFilters({...filters,rent:event.target.value==="all"?undefined:event.target.value})}>
-      {rents.map(([value,label])=><option key={value} value={value}>{label}</option>)}
-     </NativeSelect>
-     <Toggle pressed={!!filters.floor} onClick={()=>setFilters({...filters,floor:filters.floor?undefined:"1"})}>1층만</Toggle>
-     <Toggle pressed={!!filters.premium} onClick={()=>setFilters({...filters,premium:filters.premium?undefined:"0"})}>무권리</Toggle>
-     <Button variant="outline" className="h-11 rounded-sm bg-white px-4 text-body text-gray-900 hover:bg-gray-50" onClick={()=>setFilters({})}>조건 초기화</Button>
+     {sale?<StepSelect label="매매가" all="매매가 전체" steps={salePriceSteps} value={filters.price} onChange={price=>setFilters({...filters,price})}/>
+      :<StepSelect label="월세" all="월세 전체" steps={rentSteps} value={filters.rent} onChange={rent=>setFilters({...filters,rent})}/>}
+     <StepSelect label="평수" all="평수 전체" steps={areaSteps} value={filters.area} onChange={area=>setFilters({...filters,area})}/>
+     <StepSelect label="층수" all="층수 전체" steps={floorSteps.map(([id,label])=>({id,label,min:0,max:0}))} value={filters.floor} onChange={floor=>setFilters({...filters,floor})}/>
+     <Button variant="outline" aria-label="조건 초기화" title="조건 초기화" className="size-11 rounded-sm bg-white p-0 text-gray-900 hover:bg-gray-50" onClick={()=>setFilters({type:filters.type})}><RotateCcw size={18}/></Button>
     </div>
     <span className="text-xs text-gray-800 max-md:hidden">사진과 조건을 확인하고, 현장에서 함께 살펴보세요.</span>
    </div>
@@ -73,7 +60,7 @@ export function ListingsView({initial,filters:start}:{initial:Publication[]|null
   {shown.length?<section ref={top} className="page scroll-mt-6 pb-18 pt-2">
    <p className="mb-4 text-xs text-gray-600"><b className="text-ink">{shown.length}개</b> 매물 · 김영선 공인중개사가 확인하고 게시한 자료입니다.</p>
    <div className="grid grid-cols-4 gap-6 max-lg:grid-cols-3 max-md:grid-cols-2 max-md:gap-3">
-    {shown.slice((page-1)*perPage,page*perPage).map(item=><CompactListingCard key={item.id} item={item} saved={favorites.includes(item.number)} onFavorite={toggleFavorite}/>)}
+    {shown.slice((page-1)*perPage,page*perPage).map(item=><CompactListingCard key={item.id} item={item}/>)}
    </div>
    {pages>1&&<Pagination page={page} pages={pages} href={n=>`/listings${toQuery({...filters,page:n})}`} onPage={next=>{setFiltersState({...filters,page:next});top.current?.scrollIntoView({behavior:"smooth"});}}/>}
   </section>
@@ -99,8 +86,11 @@ export function EmptyState({children}:{children:React.ReactNode}){
  return <div className="page flex min-h-65 flex-col items-center justify-center gap-4 p-8 text-center text-gray-600">{children}</div>;
 }
 
-function Toggle({pressed,onClick,children}:{pressed:boolean;onClick:()=>void;children:React.ReactNode}){
- return <Button variant="outline" aria-pressed={pressed} onClick={onClick} className="h-11 rounded-sm bg-white px-4 text-body text-gray-900 hover:bg-gray-50 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white">{children}</Button>;
+function StepSelect({label,all,steps,value,onChange}:{label:string;all:string;steps:Step[];value?:string;onChange:(value:string|undefined)=>void}){
+ return <NativeSelect aria-label={label} value={value||"all"} wrapperClassName="min-w-38 max-md:min-w-0 max-md:flex-[1_1_40%]" onChange={event=>onChange(event.target.value==="all"?undefined:event.target.value)}>
+  <option value="all">{all}</option>
+  {steps.map(step=><option key={step.id} value={step.id}>{step.label}</option>)}
+ </NativeSelect>;
 }
 
 // Page numbers are real links (/listings?page=2) so search engines can reach every listing; clicks stay in-page.

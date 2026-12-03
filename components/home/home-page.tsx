@@ -8,8 +8,9 @@ import {useSite} from "@/components/site/site-context";
 import {useSiteMotion} from "@/components/site/motion";
 import {usePublications} from "@/lib/content/use-publications";
 import {kindLabel,type DealRecord,type Publication} from "@/lib/content/types";
-import {detailHref,isGroundFloor,noPremium,placeLabel,price} from "@/lib/content/format";
+import {detailHref,floorIds,inStep,isGroundFloor,placeLabel,price,rentSteps} from "@/lib/content/format";
 import {CompactListingCard} from "@/components/listings/listing-card";
+import {CalculatorCarousel} from "@/components/calculators/calculators";
 import {Arrow} from "@/components/listings/property-gallery";
 import {site} from "@/lib/site";
 import {cn} from "@/lib/utils";
@@ -19,7 +20,7 @@ import {RecordMarquee} from "./record-marquee";
 /** A-1 home: hero with rotating featured listing, condition shortcuts, ticker, newest listings, cases and record. Stays the same height as listings grow. */
 export function HomePage({initial,records,since}:{initial:Publication[]|null;records:DealRecord[];since:string}){
  const {items,failed}=usePublications(initial);
- const {openContact,favorites,toggleFavorite}=useSite();
+ const {openContact}=useSite();
  const moving=useSiteMotion();
  const [slide,setSlide]=useState(0);
  const [paused,setPaused]=useState(false);
@@ -33,8 +34,8 @@ export function HomePage({initial,records,since}:{initial:Publication[]|null;rec
   ["상가 임대",lease.length,"/listings?type=lease"],
   ["상가 매매",listings.filter(i=>i.content.kind==="sale").length,"/listings?type=sale"],
   ["1층 매물",listings.filter(i=>isGroundFloor(i.content)).length,"/listings?floor=1"],
-  ["무권리",listings.filter(i=>noPremium(i.content)).length,"/listings?premium=0"],
-  ["월세 150만원 이하",lease.filter(i=>i.content.rent!==""&&Number(i.content.rent)<=150).length,"/listings?type=lease&rent=150"],
+  ["2층 매물",listings.filter(i=>floorIds(i.content.floor).includes("2")).length,"/listings?floor=2"],
+  ["월세 100~150만원",lease.filter(i=>inStep(i.content.rent,"100-150",rentSteps)).length,"/listings?type=lease&rent=100-150"],
  ];
  // One featured listing every 3 seconds. Keyed on `slide`, so a manual move restarts the count; hover or focus pauses it.
  useEffect(()=>{
@@ -87,8 +88,12 @@ export function HomePage({initial,records,since}:{initial:Publication[]|null;rec
 
   <HomeSection id="properties" section="properties" eyebrow="PLACES AVAILABLE" title="지금, 산본의 자리" description="김영선 공인중개사가 확인하고 올린 최신 매물입니다." more={["/listings",`전체 매물 ${listings.length}개 보기`]}>
    <div className="grid grid-cols-4 gap-6 max-lg:grid-cols-3 max-md:grid-cols-2 max-md:gap-3">
-    {listings.slice(0,8).map(item=><CompactListingCard key={item.id} item={item} saved={favorites.includes(item.number)} onFavorite={toggleFavorite}/>)}
+    {listings.slice(0,8).map(item=><CompactListingCard key={item.id} item={item}/>)}
    </div>
+  </HomeSection>
+
+  <HomeSection section="calculators" divider eyebrow="SMART CALCULATORS" title="똑똑한 부동산 계산기" description="점포 비용부터 중개보수까지, 숫자만 넣으면 바로 계산해요." more={["/calculators","계산기 전체 보기"]}>
+   <CalculatorCarousel/>
   </HomeSection>
 
   <HomeSection section="works" divider eyebrow="STORIES IN SANBON" title="계약 너머, 오픈까지" description="조건 협의부터 오픈까지 함께한 중개 이야기입니다." more={["/works","중개 사례 전체 보기"]}>

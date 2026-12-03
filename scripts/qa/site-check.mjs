@@ -34,7 +34,7 @@ const text=async(path)=>{const r=await get(path);must(r.status===200,`${path} �
 async function server(){
  console.log(`\n[2단계 server] ${base}${site!==base?` (사이트 주소 ${site})`:''}`);
  let home='';
- for(const path of ['/','/listings','/works','/compare','/process']){
+ for(const path of ['/','/listings','/market','/calculators','/works']){
   await check(`페이지 ${path} 200`,async()=>{const t0=Date.now();const body=await text(path);if(path==='/')home=body;must(body.includes('선부동산'),'선부동산 글자가 없음');return `${Date.now()-t0}ms`;});
  }
  await check('그림·CSS(_next/static) 200',async()=>{

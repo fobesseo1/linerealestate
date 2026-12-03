@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
-import {Building2,Heart} from "lucide-react";
+import {Building2} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {kindLabel,type Publication} from "@/lib/content/types";
 import {detailHref,floorLabel,isWork,price,pyeong} from "@/lib/content/format";
 import {cn} from "@/lib/utils";
 
-export function ListingCard({item,saved,onFavorite}:{item:Publication;saved?:boolean;onFavorite?:(number:string)=>void}){
+export function ListingCard({item}:{item:Publication}){
  const c=item.content,href=detailHref(item),photo=c.photos[0]?.url,done=isContracted(item);
  return <article className="group overflow-hidden border-2 border-ink bg-white transition-[translate,box-shadow] duration-200 animate-arrive hover:-translate-y-2 hover:shadow-[8px_8px_0_var(--color-brand)]">
   <div className="relative">
@@ -14,9 +14,6 @@ export function ListingCard({item,saved,onFavorite}:{item:Publication;saved?:boo
     {photo?<img src={photo} alt={c.title} loading="lazy" className="size-full object-cover transition-transform duration-200 group-hover:scale-107"/>:<PhotoPlaceholder/>}
     {done?<ContractedMark/>:<Badge className="absolute bottom-2 left-2 text-micro">{kindLabel[c.kind]}</Badge>}
    </Link>
-   {onFavorite&&!isWork(item)&&<button aria-label={`${c.title} ${saved?"찜 해제":"찜하기"}`} onClick={()=>onFavorite(item.number)} className="absolute right-3 top-3 z-2 grid size-8 place-items-center rounded-full bg-white text-brand max-md:right-2 max-md:top-2 max-md:size-7">
-    <Heart size={18} fill={saved?"currentColor":"none"}/>
-   </button>}
   </div>
   <Link href={href} className="block p-6">
    <div className="mb-2 flex items-center justify-between text-tiny text-gray-600 max-md:flex-col max-md:items-start max-md:gap-1"><span className="text-gray-800">{c.industry||kindLabel[c.kind]}</span><span>{item.number}</span></div>
@@ -30,7 +27,7 @@ export function ListingCard({item,saved,onFavorite}:{item:Publication;saved?:boo
 /** A listing the owner marked 계약완료 in the admin (published status "completed"). Completed cases (kind "work") are not listings. */
 export const isContracted=(item:Publication)=>item.status==="completed"&&!isWork(item);
 
-/** 계약완료 mark over a listing photo: darkened photo, tilted stamp in the middle and a top-left ribbon (top-right holds the 찜 button). Owner-approved design 2026-11-26. */
+/** 계약완료 mark over a listing photo: darkened photo, tilted stamp in the middle and a top-left ribbon (top-right stays clear). Owner-approved design 2026-11-26. */
 export function ContractedMark({compact}:{compact?:boolean}){
  return <div aria-label="계약완료" role="img" className="pointer-events-none absolute inset-0 overflow-hidden">
   <div className="absolute inset-0 grid place-items-center bg-ink/55">
@@ -48,7 +45,7 @@ export function PhotoPlaceholder({className}:{className?:string}){
 }
 
 /** Compact listing card for grids of 4: photo, facts, title and price only. */
-export function CompactListingCard({item,saved,onFavorite}:{item:Publication;saved?:boolean;onFavorite?:(number:string)=>void}){
+export function CompactListingCard({item}:{item:Publication}){
  const c=item.content,href=detailHref(item),photo=c.photos[0]?.url,done=isContracted(item);
  const facts=[item.number,floorLabel(c),c.area?`약 ${pyeong(c.area)}평`:""].filter(Boolean).join(" · ");
  return <article data-companion-title={c.title} className="group relative flex flex-col overflow-hidden border-2 border-ink bg-white transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[8px_8px_0_var(--color-brand)]">
@@ -56,9 +53,6 @@ export function CompactListingCard({item,saved,onFavorite}:{item:Publication;sav
    {photo?<img src={photo} alt={c.title} loading="lazy" className="size-full object-cover transition-transform duration-200 group-hover:scale-105"/>:<PhotoPlaceholder className="min-h-0"/>}
    {done?<ContractedMark compact/>:<Badge className="absolute left-3 top-3">{kindLabel[c.kind]}</Badge>}
   </Link>
-  {onFavorite&&<button aria-label={`${c.title} ${saved?"찜 해제":"찜하기"}`} onClick={()=>onFavorite(item.number)} className="absolute right-3 top-3 z-2 grid size-8 place-items-center rounded-full bg-white text-brand">
-   <Heart size={16} fill={saved?"currentColor":"none"}/>
-  </button>}
   <Link href={href} className="flex flex-1 flex-col gap-2 p-4">
    <small className="text-tiny text-gray-500">{facts}</small>
    <h3 className="line-clamp-2 min-h-11 text-md font-extrabold leading-snug group-hover:text-brand">{c.title}</h3>
