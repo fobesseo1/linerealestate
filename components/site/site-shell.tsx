@@ -9,7 +9,6 @@ import {site} from "@/lib/site";
 import {SiteProvider,useSite} from "./site-context";
 import {SiteHeader} from "./site-header";
 import {ContactDialog} from "./contact-dialog";
-import {AdPopup} from "./ad-popup";
 
 /** Header, footer and shared dialogs for every public page. The admin screens use their own layout. */
 export function SiteShell({children}:{children:ReactNode}){
@@ -27,12 +26,7 @@ export function SiteShell({children}:{children:ReactNode}){
 }
 
 function ShellDialogs(){
- const {contact,openContact}=useSite();
- const home=usePathname()==="/";
- return <>
-  <ContactDialog/>
-  <AdPopup active={home&&!contact} onContact={()=>openContact()}/>
- </>;
+ return <ContactDialog/>;
 }
 
 function SiteFooter(){

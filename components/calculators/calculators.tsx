@@ -39,10 +39,19 @@ export function CalculatorCarousel(){
 /* ---------- shared pieces ---------- */
 
 function NumberField({label,unit="만원",value,onChange,hint,step="any"}:{label:string;unit?:string;value:number;onChange:(value:number)=>void;hint?:string;step?:string}){
+ // Keep what the person typed, so clearing a box leaves it empty instead of "0" (typing then made "022").
+ const [text,setText]=useState(Number.isFinite(value)?String(value):"");
+ const shown=(Number(text)||0)===value?text:String(value);
+ function change(raw:string){
+  let next=raw.replace(/[^0-9.]/g,"").replace(/(\..*)\./g,"$1").replace(/^0+(?=\d)/,"");
+  if(step!=="any"&&!step.includes("."))next=next.replace(/\..*/,"");
+  setText(next);
+  onChange(Number(next)||0);
+ }
  return <label className="flex flex-col gap-1.5">
   <span className="text-xs font-semibold text-gray-800">{label}</span>
   <span className="flex items-center gap-2 rounded-sm border border-gray-300 bg-white px-3 focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
-   <input type="number" inputMode="decimal" min="0" step={step} value={Number.isFinite(value)?value:""} onChange={event=>onChange(Math.max(0,Number(event.target.value)||0))} className="h-11 min-w-0 flex-1 rounded-none border-0 bg-transparent text-md font-semibold outline-none focus-visible:outline-none max-md:text-base"/>
+   <input type="text" inputMode="decimal" value={shown} onChange={event=>change(event.target.value)} className="h-11 min-w-0 flex-1 rounded-none border-0 bg-transparent text-md font-semibold outline-none focus-visible:outline-none max-md:text-base"/>
    <span className="shrink-0 text-xs text-gray-500">{unit}</span>
   </span>
   {hint&&<small className="text-caption leading-normal text-gray-500">{hint}</small>}

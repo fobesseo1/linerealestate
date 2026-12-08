@@ -8,7 +8,6 @@ import {cn} from "@/lib/utils";
 import {site} from "@/lib/site";
 import {SiteMotionControl} from "./motion";
 import {useSite} from "./site-context";
-import {openAdEvent} from "./ad-popup";
 
 export function SiteHeader(){
  const {openContact}=useSite();
@@ -47,10 +46,12 @@ export function SiteHeader(){
    <SiteMotionControl/>
    {/* On phones the collapsed menu scrolls sideways; the fade on the right shows there is more. */}
    <nav className={cn("relative border-y border-white/12",!menuOpen&&"max-md:after:pointer-events-none max-md:after:absolute max-md:after:inset-y-0 max-md:after:right-0 max-md:after:w-12 max-md:after:bg-[linear-gradient(to_left,var(--color-ink),transparent)] max-md:after:content-['']")}>
-    <div className={cn("page flex min-h-14 flex-wrap items-center gap-x-8 max-lg:gap-x-5 max-md:gap-x-4",menuOpen?"max-md:grid max-md:grid-cols-2 max-md:py-2":"max-md:flex-nowrap max-md:overflow-x-auto max-md:pr-10 max-md:[scrollbar-width:none]")}>
+    {/* A pale "/" sits in the gap between menu links; hidden in the opened phone menu grid. */}
+    <div className={cn("page flex min-h-14 flex-wrap items-center gap-x-12 max-lg:gap-x-7.5 max-md:gap-x-6",
+     "[&>a+a]:before:absolute [&>a+a]:before:-left-6 [&>a+a]:before:-translate-x-1/2 [&>a+a]:before:font-normal [&>a+a]:before:text-gray-500 [&>a+a]:before:content-['/'] max-lg:[&>a+a]:before:-left-3.75 max-md:[&>a+a]:before:-left-3",
+     menuOpen&&"max-md:[&>a+a]:before:hidden",menuOpen?"max-md:grid max-md:grid-cols-2 max-md:py-2":"max-md:flex-nowrap max-md:overflow-x-auto max-md:pr-10 max-md:[scrollbar-width:none]")}>
      <Suspense fallback={<NavLinks type={null} pathname={pathname}/>}><NavLinksWithQuery pathname={pathname}/></Suspense>
-     <button className={item(false,"text-brand-pale")} onClick={()=>window.dispatchEvent(new Event(openAdEvent))}>광고 영상</button>
-     <button className={item(false,cn("ml-auto gap-2 text-xs",menuOpen?"max-md:ml-0":"max-md:hidden"))} onClick={()=>openContact({kind:"landlord",goal:"내 점포 임대 의뢰"})}>내 점포 내놓기 <ArrowRight size={14}/></button>
+     <button className={item(false,cn("ml-auto gap-2",menuOpen?"max-md:ml-0":"max-md:hidden"))} onClick={()=>openContact({kind:"landlord",goal:"내 점포 임대 의뢰"})}>내 점포 내놓기 <ArrowRight size={14}/></button>
     </div>
    </nav>
   </header>
@@ -58,7 +59,7 @@ export function SiteHeader(){
 }
 
 const item=(active:boolean,className?:string)=>cn(
- "relative flex items-center whitespace-nowrap py-4 text-sm font-semibold max-lg:text-body max-md:py-3.5 max-md:text-xs",
+ "relative flex items-center whitespace-nowrap py-4 text-[16px] font-semibold max-md:py-3.5",
  active&&"text-brand-soft after:absolute after:inset-x-0 after:-bottom-px after:h-1 after:bg-brand",
  className,
 );

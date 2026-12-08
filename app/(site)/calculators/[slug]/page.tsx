@@ -24,8 +24,8 @@ export default async function Page({params}:PageProps<"/calculators/[slug]">){
  return <div className="page min-h-[65vh] pb-18 pt-4">
   <Breadcrumb><Link href="/calculators" className="inline-block py-2">부동산 계산기</Link><ChevronRight size={12}/>{calc.title}</Breadcrumb>
   <EditorialHeading eyebrow="SMART CALCULATORS" title={calc.title}>{calc.description} 금액은 모두 만원 단위로 넣어요.</EditorialHeading>
-  <nav aria-label="다른 계산기" className="mb-6 flex flex-wrap gap-2">
-   {calculators.map(c=><Link key={c.slug} href={`/calculators/${c.slug}`} aria-current={c.slug===slug?"page":undefined} className="rounded-sm border border-gray-300 bg-white px-4 py-2.5 text-xs aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white">{c.title}</Link>)}
+  <nav aria-label="다른 계산기" className="mb-6 flex flex-wrap gap-2 max-md:grid max-md:grid-cols-2">
+   {calculators.map(c=><Link key={c.slug} href={`/calculators/${c.slug}`} aria-current={c.slug===slug?"page":undefined} className="rounded-sm border border-gray-300 bg-white px-4 py-2.5 text-xs max-md:flex max-md:items-center max-md:justify-center max-md:px-2 max-md:text-center aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-white">{c.title}</Link>)}
   </nav>
   <Tool/>
   <div className="mt-8"><ContactButton>내 조건으로 상담 요청</ContactButton></div>
