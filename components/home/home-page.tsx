@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import {ArrowRight,ArrowUpRight,Building2,MapPin,Phone} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
@@ -8,7 +8,7 @@ import {useSite} from "@/components/site/site-context";
 import {useSiteMotion} from "@/components/site/motion";
 import {usePublications} from "@/lib/content/use-publications";
 import {kindLabel,type DealRecord,type Publication} from "@/lib/content/types";
-import {detailHref,floorIds,inStep,isGroundFloor,placeLabel,price,rentSteps} from "@/lib/content/format";
+import {detailHref,floorIds,floorLabel,pyeong,inStep,isGroundFloor,placeLabel,price,rentSteps} from "@/lib/content/format";
 import {CompactListingCard} from "@/components/listings/listing-card";
 import {CalculatorCarousel} from "@/components/calculators/calculators";
 import {Arrow} from "@/components/listings/property-gallery";
@@ -16,6 +16,8 @@ import {site} from "@/lib/site";
 import {cn} from "@/lib/utils";
 import {Companion} from "./companion";
 import {RecordMarquee} from "./record-marquee";
+import {PartnerMarquee} from "./partner-marquee";
+import {ListingsMap} from "@/components/listings/listings-map";
 
 /** A-1 home: hero with rotating featured listing, condition shortcuts, ticker, newest listings, cases and record. Stays the same height as listings grow. */
 export function HomePage({initial,records,since}:{initial:Publication[]|null;records:DealRecord[];since:string}){
@@ -73,20 +75,16 @@ export function HomePage({initial,records,since}:{initial:Publication[]|null;rec
    </nav>
   </section>
 
-  {listings.length>0&&<div aria-label="등록된 매물 요약" className="overflow-hidden border-y-2 border-white bg-brand py-4 text-white max-md:py-2">
-   <div className="flex w-max animate-ticker hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]" style={{"--ticker-duration":`${listings.length*9}s`} as CSSProperties}>
-    {[0,1,2].map(copy=><span key={copy} aria-hidden={copy>0||undefined} className="flex shrink-0 gap-4 pr-4">
-     {listings.map(item=><Link key={item.id} href={detailHref(item)} tabIndex={copy>0?-1:undefined} className="group/item flex items-center gap-4 whitespace-nowrap rounded-sm px-3 py-1 text-sm font-demibold transition-colors hover:bg-white hover:text-brand focus-visible:bg-white focus-visible:text-brand max-md:text-xs">
-      <b className="border border-white/45 p-1 text-tiny group-hover/item:border-brand group-focus-visible/item:border-brand">{item.number}</b>{item.content.title}
-      <ArrowUpRight size={22} className="transition-transform group-hover/item:-translate-y-0.5 group-hover/item:translate-x-0.5"/>
-     </Link>)}
-    </span>)}
-   </div>
-  </div>}
 
   <Companion moving={moving} failed={failed} count={listings.length} onContact={()=>openContact()}/>
 
-  <HomeSection id="properties" section="properties" eyebrow="PLACES AVAILABLE" title="지금, 산본의 자리" description="김영선 공인중개사가 확인하고 올린 최신 매물입니다." more={["/listings",`전체 매물 ${listings.length}개 보기`]}>
+  <PartnerMarquee/>
+
+  <HomeSection section="map" eyebrow="SANBON LISTINGS MAP" title="산본중심상가 매물지도" description="선부동산이 올린 매물을 지도에서 바로 찾아보세요. 숫자를 누르면 그 자리의 매물이 열려요." more={["/map","지도 크게 보기"]}>
+   <ListingsMap items={listings} className="h-150"/>
+  </HomeSection>
+
+  <HomeSection id="properties" divider section="properties" eyebrow="PLACES AVAILABLE" title="지금, 산본의 자리" description="김영선 공인중개사가 확인하고 올린 최신 매물입니다." more={["/listings",`전체 매물 ${listings.length}개 보기`]}>
    <div className="grid grid-cols-4 gap-6 max-lg:grid-cols-3 max-md:grid-cols-2 max-md:gap-3">
     {listings.slice(0,8).map(item=><CompactListingCard key={item.id} item={item}/>)}
    </div>
@@ -124,10 +122,21 @@ export function HomePage({initial,records,since}:{initial:Publication[]|null;rec
  </div>;
 }
 
+// Stagger for the hero tags, 80 ms apart (static class names so Tailwind generates them).
+const tagDelay=["[animation-delay:120ms]","[animation-delay:200ms]","[animation-delay:280ms]","[animation-delay:360ms]"];
+
 /** Featured listing: the photo and its facts change together. ‹ › buttons, centred on the whole card and straddling its border, and touch swipes move it; hover or focus pauses the rotation. */
 function Featured({item,count,index,onMove,onPause}:{item:Publication;count:number;index:number;onMove:(step:number)=>void;onPause:(paused:boolean)=>void}){
  const href=detailHref(item),multiple=count>1;
+ // The title is typed as "headline · detail · detail". Show the headline on one line and the details as small tags,
+ // so every card is the same height without a blank second line. No details typed: fall back to floor and area.
+ const [headline,...details]=item.content.title.split("·").map(part=>part.trim()).filter(Boolean);
+ const tags=details.length?details:[floorLabel(item.content),item.content.area?`약 ${pyeong(item.content.area)}평`:""].filter(Boolean);
  const start=useRef<{x:number;y:number}|null>(null);
+ // Keep the previous photo underneath so the new one can fade in over it (a crossfade, not a blank flash).
+ const last=useRef(item);
+ const [under,setUnder]=useState<Publication|null>(null);
+ useEffect(()=>{if(last.current.id!==item.id){setUnder(last.current);last.current=item;}},[item]);
  return <div className="relative min-w-0 max-md:mr-2"
   onPointerEnter={event=>{if(event.pointerType==="mouse")onPause(true);}} onPointerLeave={event=>{if(event.pointerType==="mouse")onPause(false);}}
   onFocus={()=>onPause(true)} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))onPause(false);}}>
@@ -136,15 +145,20 @@ function Featured({item,count,index,onMove,onPause}:{item:Publication;count:numb
    onPointerDown={event=>{if(event.pointerType==="touch")start.current={x:event.clientX,y:event.clientY};}}
    onPointerUp={event=>{const origin=start.current;start.current=null;if(!origin||!multiple)return;const dx=event.clientX-origin.x,dy=event.clientY-origin.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)onMove(dx<0?1:-1);}}
    onPointerCancel={()=>{start.current=null;}}>
-   <div key={item.id} className="relative aspect-[1.9/1] animate-swipe overflow-hidden max-md:aspect-[1.65/1]">
-    <Photo item={item} className="absolute inset-0 animate-punch"/>
+   <div className="relative aspect-[1.9/1] overflow-hidden max-md:aspect-[1.65/1]">
+    {under&&under.id!==item.id&&<Photo item={under} className="absolute inset-0 scale-[1.04]"/>}
+    <div key={item.id} className="absolute inset-0 animate-fade overflow-hidden"><Photo item={item} className="absolute inset-0 animate-drift"/></div>
     <Badge className="absolute left-5 top-5 px-3 py-2 font-demibold">{kindLabel[item.content.kind]} · {item.number}</Badge>
     <Link href={href} draggable={false} className="absolute inset-0" aria-label={`${item.content.title} 상세 보기`}/>
    </div>
   </div>
-  <div key={`info-${item.id}`} className="animate-hit px-5 pb-3 pt-3 max-md:px-4">
+  <div key={`info-${item.id}`} className="animate-settle px-5 pb-3 pt-3 max-md:px-4">
    <span className="flex items-center gap-1 text-caption text-gray-600"><MapPin size={14}/>{placeLabel(item.content)}</span>
-   <h2 className="mb-2 mt-3 text-[21px] leading-[1.4] tracking-[-0.6px] max-md:mt-2 max-md:text-lead"><Link href={href}>{item.content.title}</Link></h2>
+   <h2 className="mt-3 truncate text-[21px] font-bold leading-[1.4] max-md:mt-2 max-md:text-lead"><Link href={href} title={item.content.title}>{headline}</Link></h2>
+   <ul aria-label="매물 요약" className="mb-2 mt-2 flex h-6 flex-wrap gap-2 overflow-hidden">
+    {/* The first tag is the key point the owner typed first: solid red. The rest are light red. They rise in one after another. */}
+    {tags.map((tag,i)=><li key={`${item.id}-${tag}`} className={cn("animate-rise whitespace-nowrap rounded-sm px-2 py-1 text-caption font-bold",i===0?"bg-brand text-white":"bg-brand-tint text-brand",tagDelay[i]??tagDelay[3])}>{tag}</li>)}
+   </ul>
    <Money item={item} className="my-2" size="text-[22px] max-md:text-lg"/>
    <div className="mt-2 flex items-center justify-between pt-2">
     <Link href={href} className="-my-2 flex items-center gap-2 py-2 text-xs">매물 자세히 <ArrowUpRight size={16}/></Link>

@@ -74,6 +74,7 @@ function NavLinks({type,pathname}:{type:string|null;pathname:string}){
   ["/","홈",pathname==="/"],
   ["/listings?type=lease","상가 임대차",listings&&type!=="sale"],
   ["/listings?type=sale","상가 매매",listings&&type==="sale"],
+  ["/map","중심상가 매물지도",pathname.startsWith("/map")],
   ["/market","산본 상권 분석",pathname.startsWith("/market")],
   ["/calculators","부동산 계산기",pathname.startsWith("/calculators")],
   ["/works","중개 완료 사례",pathname.startsWith("/works")],
