@@ -37,7 +37,7 @@ export function HomePage({initial,records,since}:{initial:Publication[]|null;rec
   ["상가 매매",listings.filter(i=>i.content.kind==="sale").length,"/listings?type=sale"],
   ["1층 매물",listings.filter(i=>isGroundFloor(i.content)).length,"/listings?floor=1"],
   ["2층 매물",listings.filter(i=>floorIds(i.content.floor).includes("2")).length,"/listings?floor=2"],
-  ["월세 100~150만원",lease.filter(i=>inStep(i.content.rent,"100-150",rentSteps)).length,"/listings?type=lease&rent=100-150"],
+  ["월세 100~150",lease.filter(i=>inStep(i.content.rent,"100-150",rentSteps)).length,"/listings?type=lease&rent=100-150"],
  ];
  // One featured listing every 3 seconds. Keyed on `slide`, so a manual move restarts the count; hover or focus pauses it.
  useEffect(()=>{

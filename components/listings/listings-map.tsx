@@ -117,15 +117,16 @@ export function ListingsMap({items,className}:{items:Publication[];className?:st
  const message=spots.length===0?"지도에 표시할 매물이 아직 없어요. 주소를 공개한 매물만 지도에 나와요.":!clientId?"지도를 불러올 수 없어요.":error||(!ready?"네이버 지도를 불러오는 중이에요…":"");
 
  // PC: list on the left, map on the right, side by side, so the list never covers the map.
- // Phone: map on top, list underneath.
- return <div className={cn("flex flex-row-reverse overflow-hidden border-2 border-ink bg-gray-50 max-md:h-auto max-md:flex-col",className)}>
+ // Phone: the list slides over most of the map like the Naver real-estate app; a strip of map stays visible on top.
+ return <div className={cn("relative flex flex-row-reverse overflow-hidden border-2 border-ink bg-gray-50 max-md:h-auto max-md:flex-col",className)}>
   <div className="relative min-w-0 flex-1 max-md:h-120 max-md:flex-none">
    <div ref={box} className="size-full" aria-label="매물 위치 네이버 지도"/>
    {message&&<div role="status" className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-gray-50 p-6 text-center text-body text-gray-700"><MapPin size={24} aria-hidden/><p>{message}</p></div>}
    {spots.length>0&&ready&&!error&&<div className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border-2 border-ink bg-white px-6 py-2 text-sm font-bold shadow-[0_4px_12px_rgba(0,0,0,.18)]">매물 <span className="text-brand">{visible}</span></div>}
   </div>
 
-  {picked&&<aside aria-label="매물 목록" className="flex w-90 shrink-0 flex-col border-r-2 border-ink bg-white max-md:max-h-100 max-md:w-auto max-md:border-r-0 max-md:border-t-4 max-md:border-t-brand">
+  {picked&&<aside aria-label="매물 목록" className="flex w-90 shrink-0 flex-col border-r-2 border-ink bg-white max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:top-16 max-md:z-[1000] max-md:w-auto max-md:border-r-0 max-md:border-t-4 max-md:border-t-brand max-md:shadow-[0_-8px_24px_rgba(0,0,0,.2)]">
+   <span aria-hidden className="mx-auto mt-2 hidden h-1 w-12 rounded-full bg-gray-300 max-md:block"/>
    <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
     <h3 className="text-lead font-extrabold">매물 목록 <span className="text-brand">{picked.length}</span></h3>
     <button type="button" onClick={()=>setPicked(null)} aria-label="목록 닫기" className="text-gray-700 hover:text-brand"><X size={20}/></button>
