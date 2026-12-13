@@ -10,7 +10,7 @@ import {usePublications} from "@/lib/content/use-publications";
 import {kindLabel,type DealRecord,type Publication} from "@/lib/content/types";
 import {detailHref,floorIds,floorLabel,pyeong,inStep,isGroundFloor,placeLabel,price,rentSteps} from "@/lib/content/format";
 import {CompactListingCard} from "@/components/listings/listing-card";
-import {CalculatorCarousel} from "@/components/calculators/calculators";
+import {CalculatorCards} from "@/components/calculators/calculators";
 import {Arrow} from "@/components/listings/property-gallery";
 import {site} from "@/lib/site";
 import {cn} from "@/lib/utils";
@@ -91,7 +91,7 @@ export function HomePage({initial,records,since}:{initial:Publication[]|null;rec
   </HomeSection>
 
   <HomeSection section="calculators" divider eyebrow="SMART CALCULATORS" title="똑똑한 부동산 계산기" description="점포 비용부터 중개보수까지, 숫자만 넣으면 바로 계산해요." more={["/calculators","계산기 전체 보기"]}>
-   <CalculatorCarousel/>
+   <CalculatorCards/>
   </HomeSection>
 
   <HomeSection section="works" divider eyebrow="STORIES IN SANBON" title="계약 너머, 오픈까지" description="조건 협의부터 오픈까지 함께한 중개 이야기입니다." more={["/works","중개 사례 전체 보기"]}>

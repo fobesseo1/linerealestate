@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import {useRef,useState,type ReactNode} from "react";
-import {ArrowUpRight,ChevronLeft,ChevronRight} from "lucide-react";
+import {useState,type ReactNode} from "react";
+import {ArrowUpRight} from "lucide-react";
 import {cn} from "@/lib/utils";
 
 import {calculators} from "@/lib/calculators";
@@ -18,21 +18,14 @@ export function manwon(value:number){
 export const won=(value:number)=>`${Math.round(value*10000).toLocaleString("ko-KR")}원`;
 export const percent=(value:number,digits=2)=>Number.isFinite(value)?`${value.toFixed(digits)}%`:"-";
 
-/** Home section: the calculator cards in a row that scrolls sideways, with ‹ › buttons. */
-export function CalculatorCarousel(){
- const row=useRef<HTMLDivElement>(null);
- const move=(step:number)=>{const el=row.current;if(el)el.scrollBy({left:step*el.clientWidth*0.8,behavior:"smooth"});};
- const arrow="absolute top-1/2 z-2 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-gray-300 bg-white text-gray-700 shadow-sm hover:border-ink max-md:size-9";
- return <div className="relative">
-  <button aria-label="이전 계산기" onClick={()=>move(-1)} className={cn(arrow,"-left-5 max-md:-left-2")}><ChevronLeft size={18}/></button>
-  <div ref={row} className="grid snap-x snap-mandatory auto-cols-[calc((100%-48px)/3)] grid-flow-col gap-6 overflow-x-auto pb-2 [scrollbar-width:none] max-lg:auto-cols-[calc((100%-24px)/2)] max-md:auto-cols-[85%] max-md:gap-3">
-   {calculators.map(({slug,title,summary,icon:Icon})=><Link key={slug} href={`/calculators/${slug}`} className="group flex snap-start flex-col gap-3 rounded-md border border-gray-200 bg-white p-6 transition-colors hover:border-brand max-md:p-5">
-    <Icon size={22} className="text-brand"/>
-    <b className="flex items-center justify-between text-lead font-heavy">{title}<ArrowUpRight size={18} className="text-gray-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand"/></b>
-    <span className="text-xs text-gray-600">{summary}</span>
-   </Link>)}
-  </div>
-  <button aria-label="다음 계산기" onClick={()=>move(1)} className={cn(arrow,"-right-5 max-md:-right-2")}><ChevronRight size={18}/></button>
+/** Home section: all four calculator cards at once — one row on PC, 2×2 on tablet and phone. */
+export function CalculatorCards(){
+ return <div className="grid grid-cols-4 gap-6 max-lg:grid-cols-2 max-md:gap-3">
+  {calculators.map(({slug,title,summary,icon:Icon})=><Link key={slug} href={`/calculators/${slug}`} className="group flex flex-col gap-3 rounded-md border border-gray-200 bg-white p-6 transition-colors hover:border-brand max-md:gap-2 max-md:p-4">
+   <Icon size={22} className="text-brand"/>
+   <b className="flex items-center justify-between text-lead font-heavy max-md:text-body">{title}<ArrowUpRight size={18} className="shrink-0 text-gray-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand max-md:hidden"/></b>
+   <span className="text-xs text-gray-600">{summary}</span>
+  </Link>)}
  </div>;
 }
 
