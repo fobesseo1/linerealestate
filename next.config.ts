@@ -5,7 +5,7 @@ const config: NextConfig = {
   // Self-hosted on the AWS server (node .next/standalone/server.js). Vercel ignores this.
   output: "standalone",
   // Written into the code at build time, so hidden text is dropped from the files browsers download.
-  env: { LISTINGS_MAP: listingsMapEnabled ? "on" : "off" },
+  env: { NEXT_PUBLIC_LISTINGS_MAP: listingsMapEnabled ? "on" : "off" },
   async redirects() {
     return [{ source: "/sale", destination: "/listings?type=sale", permanent: true }];
   },
