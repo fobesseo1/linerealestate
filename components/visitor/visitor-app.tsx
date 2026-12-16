@@ -4,6 +4,7 @@ import {Eye,EyeOff,LockKeyhole,LogOut,RefreshCw} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {contentClient} from "@/lib/content/client";
+import {markOwner} from "@/lib/visits/owner";
 import {periods,type Stats} from "@/lib/visits/stats";
 import {StatsView} from "./stats-view";
 
@@ -22,7 +23,7 @@ export function VisitorApp(){
    const stats=response.ok?await response.json():null;
    if(!isCurrent())return;
    setEmail(session.user.email||"");
-   if(stats){setResult({stats,days});setView("ready");}
+   if(stats){markOwner();setResult({stats,days});setView("ready");}
    else setView(response.status===401?"denied":"failed");
   }catch{if(isCurrent())setView("failed");}finally{if(isCurrent())setBusy(false);}
  },[days]);
