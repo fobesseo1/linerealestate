@@ -1,5 +1,6 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef} from "react";
+import {useSearchParams} from "next/navigation";
 import {ChevronLeft,ChevronRight,RotateCcw} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {NativeSelect} from "@/components/ui/native-select";
@@ -8,8 +9,9 @@ import type {Publication} from "@/lib/content/types";
 import {filterKeys,areaInStep,areaSteps,floorIds,floorSteps,inStep,rentSteps,salePriceSteps,type Step} from "@/lib/content/format";
 import {cn} from "@/lib/utils";
 import {CompactListingCard,ListingCard} from "./listing-card";
+import {rememberList} from "./last-list";
 
-export type ListingFilters={type?:"lease"|"sale";rent?:string;price?:string;area?:string;floor?:string;q?:string;page?:number};
+type ListingFilters={type?:"lease"|"sale";rent?:string;price?:string;area?:string;floor?:string;q?:string;page?:number};
 
 
 const perPage=12;
@@ -24,14 +26,22 @@ function toQuery(f:ListingFilters){
  return query?`?${query}`:"";
 }
 
-/** Public listings. Filters live in the address so filtered lists can be shared. */
-export function ListingsView({initial,filters:start}:{initial:Publication[]|null;filters:ListingFilters}){
+function fromQuery(params:{get:(key:string)=>string|null}){
+ const type=params.get("type");
+ const filters:ListingFilters={type:type==="lease"||type==="sale"?type:undefined,page:Number(params.get("page"))||undefined};
+ for(const key of filterKeys)filters[key]=params.get(key)||undefined;
+ return filters;
+}
+
+/** Public listings. The address is the only place filters and the page number live, so shared links and the browser's back button show the same list. */
+export function ListingsView({initial}:{initial:Publication[]|null}){
  const {items,failed}=usePublications(initial);
- const [filters,setFiltersState]=useState(start);
+ const filters=fromQuery(useSearchParams()),query=toQuery(filters);
+ const show=(next:ListingFilters)=>window.history.replaceState(null,"",`/listings${toQuery(next)}`);
  const top=useRef<HTMLDivElement>(null);
  // Any filter change starts again from the first page.
- const setFilters=(next:ListingFilters)=>setFiltersState({...next,page:undefined});
- useEffect(()=>{window.history.replaceState(null,"",`/listings${toQuery(filters)}`);},[filters]);
+ const setFilters=(next:ListingFilters)=>show({...next,page:undefined});
+ useEffect(()=>rememberList(query),[query]);
  const sale=filters.type==="sale";
  const title=filters.type==="sale"?"산본 상가 매매":filters.type==="lease"?"산본 상가 임대차":"산본 상가 매물";
  const shown=items.filter(({content:c})=>c.kind!=="work"
@@ -62,7 +72,7 @@ export function ListingsView({initial,filters:start}:{initial:Publication[]|null
    <div className="grid grid-cols-4 gap-6 max-lg:grid-cols-3 max-md:grid-cols-2 max-md:gap-3">
     {shown.slice((page-1)*perPage,page*perPage).map(item=><CompactListingCard key={item.id} item={item}/>)}
    </div>
-   {pages>1&&<Pagination page={page} pages={pages} href={n=>`/listings${toQuery({...filters,page:n})}`} onPage={next=>{setFiltersState({...filters,page:next});top.current?.scrollIntoView({behavior:"smooth"});}}/>}
+   {pages>1&&<Pagination page={page} pages={pages} href={n=>`/listings${toQuery({...filters,page:n})}`} onPage={next=>{show({...filters,page:next});top.current?.scrollIntoView({behavior:"smooth"});}}/>}
   </section>
    :<EmptyState>{failed?"자료를 불러오지 못했습니다. 새로고침해 주세요.":"조건에 맞는 공개 매물이 없습니다. 조건을 넓혀 살펴보세요."}</EmptyState>}
  </>;

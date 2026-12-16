@@ -13,12 +13,14 @@ import {site} from "@/lib/site";
 import {PropertyGallery} from "./property-gallery";
 import {PhotoPlaceholder,isContracted} from "./listing-card";
 import {NaverMap} from "./naver-map";
+import {useListHref} from "./last-list";
 
 /** Listing or completed-case page. Facts come straight from the published record; blanks read 미확인. */
 export function PropertyDetail({item}:{item:Publication}){
  const c=item.content,work=c.kind==="work";
  const inquiry:InquiryContext={kind:work?"work":"listing",title:c.title,reference:item.number,goal:c.kind==="sale"?"상가 매수 검토":work?"중개 사례 관련 상담":"상가 임대차 후보 비교"};
  usePageInquiry(inquiry);
+ const listHref=useListHref(c.kind);
  const [inquiryOpen,setInquiryOpen]=useState(false);
  const status=work?"실제 중개 완료 사례 · 현재 모집 아님":item.status==="completed"?"계약완료":kindLabel[c.kind];
  // Every item the 고시 「중개대상물의 표시·광고 명시사항 세부기준」 제6조 asks of an internet listing ad, in its order. Blanks read 미확인, except 화장실 수, which is left out until entered (owner decision 2026-11-05).
@@ -61,7 +63,7 @@ export function PropertyDetail({item}:{item:Publication}){
     {story.map(([heading,body])=>body&&<Section key={heading} title={heading}><Prose>{body}</Prose></Section>)}
     {c.facilities.length>0&&<Section title="확인된 시설"><div className="flex flex-wrap gap-1">{c.facilities.map(f=><Badge key={f} variant="tag">{f}</Badge>)}</div></Section>}
     {c.showMap&&c.address&&<NaverMap address={c.address} title={c.title} caption={work?"실제 중개 완료 사례":item.status==="completed"?"계약완료":kindLabel[c.kind]} positionOverride={c.latitude&&c.longitude?{latitude:c.latitude,longitude:c.longitude}:undefined}/>}
-    <Link href={work?"/works":"/listings"} className="mt-7 inline-flex items-center gap-2 py-5 text-xs font-bold text-brand"><ArrowLeft size={16}/>목록으로</Link>
+    <Link href={listHref} className="mt-7 inline-flex items-center gap-2 py-5 text-xs font-bold text-brand"><ArrowLeft size={16}/>목록으로</Link>
    </div>
    <aside className="sticky top-21 mt-8 max-h-[calc(100dvh-100px)] min-w-0 self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] max-lg:static max-lg:mt-0 max-lg:grid max-lg:max-h-none max-lg:grid-cols-2 max-lg:gap-3 max-lg:overflow-visible max-lg:pt-8 max-md:grid-cols-1">
     {/* Phones already have the fixed call / inquiry bar, so this card starts at tablet width. */}
