@@ -80,11 +80,11 @@ export function HomePage({initial,records,since}:{initial:Publication[]|null;rec
 
   <PartnerMarquee/>
 
-  <HomeSection section="map" eyebrow="SANBON LISTINGS MAP" title="산본중심상가 매물지도" description="선부동산이 올린 매물을 지도에서 바로 찾아보세요. 숫자를 누르면 그 자리의 매물이 열려요." more={["/map","지도 크게 보기"]}>
+  {process.env.LISTINGS_MAP==="on"&&<HomeSection section="map" eyebrow="SANBON LISTINGS MAP" title="산본중심상가 매물지도" description="선부동산이 올린 매물을 지도에서 바로 찾아보세요. 숫자를 누르면 그 자리의 매물이 열려요." more={["/map","지도 크게 보기"]}>
    <ListingsMap items={listings} className="h-150"/>
-  </HomeSection>
+  </HomeSection>}
 
-  <HomeSection id="properties" divider section="properties" eyebrow="PLACES AVAILABLE" title="지금, 산본의 자리" description="김영선 공인중개사가 확인하고 올린 최신 매물입니다." more={["/listings",`전체 매물 ${listings.length}개 보기`]}>
+  <HomeSection id="properties" divider={process.env.LISTINGS_MAP==="on"} section="properties" eyebrow="PLACES AVAILABLE" title="지금, 산본의 자리" description="김영선 공인중개사가 확인하고 올린 최신 매물입니다." more={["/listings",`전체 매물 ${listings.length}개 보기`]}>
    <div className="grid grid-cols-4 gap-6 max-lg:grid-cols-3 max-md:grid-cols-2 max-md:gap-3">
     {listings.slice(0,8).map(item=><CompactListingCard key={item.id} item={item}/>)}
    </div>
