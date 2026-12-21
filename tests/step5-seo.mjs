@@ -81,7 +81,7 @@ test('closed listings: left out of RSS and marked outside the site; cases are no
  const meta=read('lib/content/metadata.ts');
  assert.match(meta,/title:`\$\{mark\}/);
  assert.match(meta,/openGraph:\{title:mark\+c\.title,description:mark\+description/);
- assert.match(read('lib/site.ts'),/sameAs: \["https:\/\/map\.naver\.com\/p\/entry\/place\/4105881"\]/);
+ assert.match(read('lib/site.ts'),/sameAs: \["https:\/\/map\.naver\.com\/p\/entry\/place\/1332196330"\]/);
 });
 
 test('IndexNow: body uses the site host, key file and full URLs; only the public address submits',()=>{

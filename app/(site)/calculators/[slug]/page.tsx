@@ -14,7 +14,7 @@ export const dynamicParams=false;
 
 export async function generateMetadata({params}:PageProps<"/calculators/[slug]">):Promise<Metadata>{
  const calc=find((await params).slug);
- return calc?{title:calc.title,description:`${calc.description} 산본 상가 전문 선부동산.`}:{};
+ return calc?{title:calc.title,description:`${calc.description} 산본 상가 전문 선부동산.`,alternates:{canonical:`/calculators/${calc.slug}`}}:{};
 }
 
 export default async function Page({params}:PageProps<"/calculators/[slug]">){

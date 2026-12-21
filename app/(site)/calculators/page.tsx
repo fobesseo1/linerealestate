@@ -4,7 +4,7 @@ import {ArrowUpRight} from "lucide-react";
 import {calculators} from "@/lib/calculators";
 import {Breadcrumb,ContactButton,EditorialHeading} from "@/components/site/editorial";
 
-export const metadata:Metadata={title:"똑똑한 부동산 계산기",description:"점포 비용 비교, 상가 투자수익률, 창업비용, 중개보수를 바로 계산해 보세요."};
+export const metadata:Metadata={title:"똑똑한 부동산 계산기",description:"점포 비용 비교, 상가 투자수익률, 창업비용, 중개보수를 바로 계산해 보세요.",alternates:{canonical:"/calculators"}};
 
 export default function Page(){
  return <div className="page min-h-[65vh] pb-18 pt-4">

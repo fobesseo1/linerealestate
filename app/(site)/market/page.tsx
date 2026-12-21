@@ -7,6 +7,7 @@ import {Breadcrumb,ContactButton,EditorialHeading} from "@/components/site/edito
 export const metadata:Metadata={
  title:"산본 상권 분석",
  description:"산본 중심상가의 역사, 산본역 이용객, 배후 인구, 점포 구성을 공공 자료로 정리했어요. 산본에서 점포를 열고 싶은 사장님을 위한 상권 안내.",
+ alternates:{canonical:"/market"},
 };
 
 /*

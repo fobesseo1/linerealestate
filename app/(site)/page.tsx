@@ -1,5 +1,9 @@
 import {HomePage} from "@/components/home/home-page";
+import type {Metadata} from "next";
 import {getDealRecords,getPublicationCards} from "@/lib/content/public";
+
+// Page alternates replace the layout's, so the RSS link is repeated here.
+export const metadata:Metadata={alternates:{canonical:"/",types:{"application/rss+xml":[{url:"/rss.xml",title:"선부동산 산본 상가 매물"}]}}};
 
 export default async function Page(){
  const [publications,records]=await Promise.all([getPublicationCards(),getDealRecords()]);
