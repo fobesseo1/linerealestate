@@ -55,8 +55,12 @@ export function realEstateAgentJsonLd() {
       streetAddress: site.postal.street,
     },
     areaServed: "군포시 산본동",
-    /** Public map listings of this same office, so search engines and AI tie the site to them. Add Kakao and Google once their public addresses are confirmed. */
-    sameAs: ["https://map.naver.com/p/entry/place/1332196330"],
+    /** Public map listings of this same office, so search engines and AI tie the site to them. Only the office's own profiles: no third-party directories. Add Kakao and Google once their public addresses are confirmed. */
+    sameAs: [
+      "https://map.naver.com/p/entry/place/1332196330",
+      "https://www.daangn.com/kr/local-profile/%EC%84%A0%EB%B6%80%EB%8F%99%EC%82%B0%EA%B3%B5%EC%9D%B8%EC%A4%91%EA%B0%9C%EC%82%AC%EC%82%AC%EB%AC%B4%EC%86%8C-7wb8s9d277wt/",
+      "https://www.youtube.com/channel/UCwHTeFHYn93yHBguWpLrxdw",
+    ],
     founder: {"@type": "Person", name: site.agent},
     openingHoursSpecification: site.hours.map(h => ({
       "@type": "OpeningHoursSpecification",

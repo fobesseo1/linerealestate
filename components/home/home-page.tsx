@@ -49,7 +49,8 @@ export function HomePage({initial,records,since}:{initial:Publication[]|null;rec
  return <div className="min-h-screen bg-background text-ink">
   <div className="flex items-center gap-4 bg-brand px-gutter py-3 text-white">
    <span className="whitespace-nowrap border border-white/40 px-2 py-1 text-caption font-bold">산본 상가 전문</span>
-   <p className="flex-1 text-xs max-md:text-caption max-md:leading-normal">매물 조건부터 입점 협의까지, 김영선 공인중개사가 함께합니다.</p>
+   {/* One plain factual line so search engines and AI can tell who this office is and what it does. The year comes from the earliest recorded deal. */}
+   <p className="flex-1 text-xs max-md:text-caption max-md:leading-normal">{site.registeredName}는 {since?`${since}년부터 `:""}산본중심상가 상가 임대·매매를 중개하고 있어요. 대표 {site.agent} 공인중개사.</p>
    <a href="#properties" className="flex items-center gap-2 text-caption max-md:hidden">매물 확인 <ArrowUpRight size={14}/></a>
   </div>
 

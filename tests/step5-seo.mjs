@@ -81,7 +81,7 @@ test('closed listings: left out of RSS and marked outside the site; cases are no
  const meta=read('lib/content/metadata.ts');
  assert.match(meta,/title:`\$\{mark\}/);
  assert.match(meta,/openGraph:\{title:mark\+c\.title,description:mark\+description/);
- assert.match(read('lib/site.ts'),/sameAs: \["https:\/\/map\.naver\.com\/p\/entry\/place\/1332196330"\]/);
+ assert.match(read('lib/site.ts'),/sameAs: \[\s*"https:\/\/map\.naver\.com\/p\/entry\/place\/1332196330",\s*"https:\/\/www\.daangn\.com\/kr\/local-profile\/[^"]+7wb8s9d277wt\/",\s*"https:\/\/www\.youtube\.com\/channel\/UCwHTeFHYn93yHBguWpLrxdw",\s*\]/);
 });
 
 test('IndexNow: body uses the site host, key file and full URLs; only the public address submits',()=>{
