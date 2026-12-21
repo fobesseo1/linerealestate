@@ -55,6 +55,8 @@ export function realEstateAgentJsonLd() {
       streetAddress: site.postal.street,
     },
     areaServed: "군포시 산본동",
+    /** Public map listings of this same office, so search engines and AI tie the site to them. Add Kakao and Google once their public addresses are confirmed. */
+    sameAs: ["https://map.naver.com/p/entry/place/4105881"],
     founder: {"@type": "Person", name: site.agent},
     openingHoursSpecification: site.hours.map(h => ({
       "@type": "OpeningHoursSpecification",

@@ -96,11 +96,18 @@ export function listingJsonLd(item: SeoItem, siteUrl: string): object[] {
   return [listing, breadcrumb];
 }
 
+/** A lease or sale whose contract is done. Case pages (kind work) are past deals by nature and are not marked. */
+export function isClosedListing(item: {status: string; content: {kind: string}}): boolean {
+  return item.content.kind !== "work" && item.status === "completed";
+}
+/** Prefix for titles seen outside the site (search results, share previews), so a closed listing never reads as open. */
+export const CLOSED_MARK = "[계약완료] ";
+
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
-/** RSS 2.0 of the newest listings and cases, for 네이버 서치어드바이저 and feed readers. */
+/** RSS 2.0 of the newest open listings and cases (closed listings are left out), for 네이버 서치어드바이저 and feed readers. */
 export function rssXml(items: SeoItem[], siteUrl: string, siteName: string, limit = 50): string {
-  const newest = [...items].sort((a, b) => b.published_at.localeCompare(a.published_at)).slice(0, limit);
+  const newest = items.filter(item => !isClosedListing(item)).sort((a, b) => b.published_at.localeCompare(a.published_at)).slice(0, limit);
   const entries = newest.map(item => {
     const url = `${siteUrl}${hrefOf(item)}`;
     const c = item.content;

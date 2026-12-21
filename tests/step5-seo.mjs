@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
-import {photoAlt,listingJsonLd,rssXml,indexNowBody,canSubmitIndexNow,INDEXNOW_KEY} from '../lib/seo.ts';
+import {photoAlt,listingJsonLd,rssXml,indexNowBody,canSubmitIndexNow,INDEXNOW_KEY,isClosedListing} from '../lib/seo.ts';
 
 const root=new URL('..',import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1');
 const read=f=>readFileSync(join(root,f),'utf8');
@@ -69,6 +69,19 @@ test('RSS: newest first, limited, escaped, full URLs',()=>{
  assert.ok(out.includes('A &amp; &lt;B&gt; (SUN-1)'));
  assert.ok(out.includes(`<link>${SITE}/property/SUN-2</link>`));
  assert.ok(!/<B>/.test(out));
+});
+
+test('closed listings: left out of RSS and marked outside the site; cases are not marked',()=>{
+ const items=[item({},{number:'SUN-1',status:'completed'}),item({},{number:'SUN-2'}),item({kind:'work'},{number:'SUN-3',status:'completed'})];
+ const out=rssXml(items,SITE,'선부동산');
+ assert.ok(!out.includes('SUN-1'),'closed listing is not announced');
+ assert.ok(out.includes('SUN-2')&&out.includes('SUN-3'));
+ assert.equal(isClosedListing(items[0]),true);
+ assert.equal(isClosedListing(items[2]),false);
+ const meta=read('lib/content/metadata.ts');
+ assert.match(meta,/title:`\$\{mark\}/);
+ assert.match(meta,/openGraph:\{title:mark\+c\.title,description:mark\+description/);
+ assert.match(read('lib/site.ts'),/sameAs: \["https:\/\/map\.naver\.com\/p\/entry\/place\/4105881"\]/);
 });
 
 test('IndexNow: body uses the site host, key file and full URLs; only the public address submits',()=>{
