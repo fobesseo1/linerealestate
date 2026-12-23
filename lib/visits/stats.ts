@@ -38,7 +38,7 @@ function placeOf(source:string):[string,string]{
  return ["기타",otherNames[source]||source];
 }
 
-const pageNames:Record<string,string>={"/":"홈","/listings":"매물 목록","/market":"산본 상권 분석","/calculators":"부동산 계산기","/calculators/store-cost":"계산기 · 점포 비용","/calculators/yield":"계산기 · 수익률","/calculators/startup":"계산기 · 창업 비용","/calculators/brokerage":"계산기 · 중개보수","/works":"중개 완료 사례","/map":"매물지도"};
+const pageNames:Record<string,string>={"/":"홈","/listings":"매물 목록","/stories":"산본 상가 이야기","/stories/cafe":"이야기 · 카페 하신다고요?","/stories/no-premium":"이야기 · 권리금 0원","/stories/rent-100":"이야기 · 월세 100만원 1층","/stories/rent-free":"이야기 · 월세 깎기","/stories/three-streets":"이야기 · 산본 손님","/stories/cannot-sign":"이야기 · 계약하면 안 되는 자리","/stories/opening-cost":"이야기 · 가게 여는 돈","/stories/maintenance-fee":"이야기 · 관리비","/stories/clinic":"이야기 · 병원 자리","/stories/popular-shops":"이야기 · 많이 찾는 가게","/stories/regrets":"이야기 · 후회 세 가지","/stories/two-years":"이야기 · 자리 찾는 데 2년","/market":"산본 상권 분석","/calculators":"부동산 계산기","/calculators/store-cost":"계산기 · 점포 비용","/calculators/yield":"계산기 · 수익률","/calculators/startup":"계산기 · 창업 비용","/calculators/brokerage":"계산기 · 중개보수","/works":"중개 완료 사례","/map":"매물지도"};
 export function pageLabel(path:string,names:Record<string,string>):string{
  if(pageNames[path])return pageNames[path];
  const number=path.match(/^\/(?:property|works)\/([^/]+)$/)?.[1];

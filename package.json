@@ -19,6 +19,7 @@
     "test:step5": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/step5-seo.mjs"
   },
   "dependencies": {
+    "@fontsource/black-han-sans": "^5.3.1",
     "@radix-ui/react-dialog": "^1.2.0",
     "@radix-ui/react-slot": "^1.4.0",
     "@supabase/supabase-js": "2.117.3",
