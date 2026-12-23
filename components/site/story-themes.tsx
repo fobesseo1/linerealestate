@@ -7,7 +7,7 @@ import {stories,storyHref} from "@/lib/stories";
 import {storyThemes} from "@/lib/story-questions";
 import {cn} from "@/lib/utils";
 
-const poster="[font-family:'Black_Han_Sans',Pretendard,sans-serif] font-heavy [font-synthesis:none]";
+const poster="font-heavy";
 
 /** Pick one of four themes and see only its questions. Every answer stays in the HTML, so search engines and AI read all of them. */
 export function StoryThemes(){

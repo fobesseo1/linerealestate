@@ -1,11 +1,9 @@
-import "@fontsource/black-han-sans/400.css";
 import type {StoryCard} from "@/lib/stories";
 import {cn} from "@/lib/utils";
 
 const tones={red:"bg-brand text-white",ink:"bg-ink text-white",yellow:"bg-[#ffd900] text-ink",white:"bg-white text-ink"} as const;
 
-// Heavy Pretendard stands in while the poster font loads; synthesis is off so the poster font itself is never fake-bolded.
-const poster="relative z-10 font-heavy [font-family:'Black_Han_Sans',Pretendard,sans-serif] [font-synthesis:none]";
+const poster="relative z-10 font-heavy";
 
 /** One card-news panel. All words are real text, so search engines and AI can read them. `compact` drops the small note for thumbnails. */
 export function StoryPanel({card,className,compact}:{card:StoryCard;className?:string;compact?:boolean}){

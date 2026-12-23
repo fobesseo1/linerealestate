@@ -6,7 +6,7 @@ import {cn} from "@/lib/utils";
 
 const tones={red:"bg-brand text-white",ink:"bg-ink text-white",yellow:"bg-[#ffd900] text-ink",white:"bg-white text-ink"} as const;
 const marks={red:"bg-[#ffd900] text-ink",ink:"bg-[#ffd900] text-ink",yellow:"bg-brand text-white",white:"bg-brand text-white"} as const;
-const poster="font-heavy [font-family:'Black_Han_Sans',Pretendard,sans-serif] [font-synthesis:none]";
+const poster="font-heavy";
 
 /** The picture half of a slide. Charts and speech bubbles are drawn with real text, never as images. */
 function Art({art,mark}:{art:StoryArt;mark:string}){
@@ -54,9 +54,9 @@ export function StorySlides({cards}:{cards:StoryCard[]}){
  return <section aria-label="카드 뉴스">
   <ol ref={track} onScroll={onScroll} tabIndex={0} className="relative flex snap-x snap-mandatory gap-4 overflow-x-auto [scrollbar-width:none] max-md:-mx-4 max-md:gap-3 max-md:px-4 max-md:[scroll-padding:16px]">
    {cards.map((card,i)=>{const art:StoryArt|undefined=card.art??(card.photo?{kind:"photo",src:card.photo}:undefined);return <li key={i} className={cn("grid h-[500px] w-[93%] shrink-0 snap-start grid-cols-2 overflow-hidden [word-break:keep-all] max-md:h-[500px] max-md:w-[90%] max-md:grid-cols-1 max-md:grid-rows-[auto_1fr]",tones[card.tone])}>
-    <div className="flex flex-col p-14 pr-6 max-md:p-6 max-md:pb-4">
+    <div className="flex flex-col px-14 py-11 pr-6 max-md:p-6 max-md:pb-4">
      <p className={cn(poster,"text-[30px] leading-[1.25] tracking-[-.02em] opacity-75 max-md:text-xl")}>{card.lead}</p>
-     <p className={cn(poster,"mt-6 text-[88px] leading-[1.06] tracking-[-.04em] max-md:mt-3 max-md:text-[54px]")}>{card.big.map(line=><span key={line} className={cn("block whitespace-nowrap",line===card.accent&&"text-brand")}>{line} </span>)}</p>
+     <p className={cn(poster,"mt-4 text-[88px] leading-[1.06] tracking-[-.04em] max-md:mt-3 max-md:text-[54px]")}>{card.big.map(line=><span key={line} className={cn("block whitespace-nowrap",line===card.accent&&"text-brand")}>{line} </span>)}</p>
      <p className="mt-auto text-xl font-bold leading-[1.6] max-md:mt-3 max-md:text-[15px]">{card.note}</p>
     </div>
     {art&&<div className={cn("relative min-h-0",art.kind!=="photo"&&"p-14 pl-6 max-md:p-6 max-md:pt-0")}><Art art={art} mark={marks[card.tone]}/></div>}
