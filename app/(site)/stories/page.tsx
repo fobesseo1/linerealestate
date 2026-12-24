@@ -14,10 +14,10 @@ export const metadata:Metadata={
 export default function StoriesPage(){
  return <div className="page pb-16 [word-break:keep-all]">
   <Breadcrumb><span>산본 상가 이야기</span></Breadcrumb>
-  <div className="grid grid-cols-[1fr_auto] gap-x-3 max-lg:grid-cols-1">
+  <div className="grid grid-cols-2 gap-x-3 max-lg:grid-cols-1">
    <EditorialHeading eyebrow="SANBON STORIES" title="산본 상가 이야기">산본에서 상가를 중개하며 보고 들은 대로 답했어요. 궁금한 것부터 골라 보세요.</EditorialHeading>
-   <ul className="mb-8 flex gap-3 max-lg:hidden">
-    {stories.slice(0,3).map(story=><li key={story.slug} className="w-48 shrink-0"><Link href={storyHref(story)} className="block transition-opacity hover:opacity-85"><StoryPanel card={story.cards[0]} compact/></Link></li>)}
+   <ul className="mb-8 grid grid-cols-3 gap-3 max-lg:hidden">
+    {stories.slice(0,3).map(story=><li key={story.slug}><Link href={storyHref(story)} className="block transition-opacity hover:opacity-85"><StoryPanel card={story.cards[0]} compact/></Link></li>)}
    </ul>
   </div>
   <StoryThemes/>
